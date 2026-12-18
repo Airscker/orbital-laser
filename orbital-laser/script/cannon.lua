@@ -90,7 +90,7 @@ local function lock(c, target, id, tick)
       draw_on_ground = true}),
     map = rendering.draw_sprite(with{sprite = "ol-reticle-locked", sprite_width = d, sprite_height = d, render_mode = "chart"}),
     map_label = rendering.draw_text(with{text = "[img=ol-marker-locked]", render_mode = "chart", scale_with_zoom = true,
-      scale = 2, use_rich_text = true, alignment = "center", vertical_alignment = "middle", color = C.LOCKED_COLOUR,
+      scale = 3, use_rich_text = true, alignment = "center", vertical_alignment = "middle", color = C.LOCKED_COLOUR,
       blink_interval = 20}),
     glow = rendering.draw_light(with{sprite = "utility/light_small", scale = d / 6, intensity = 0.25,
       color = {r = 1, g = 0.3, b = 0.2}}),
@@ -145,7 +145,7 @@ local function fire(c, tick)
 
   -- Damage lands a few ticks later, when the beam reaches the ground.
   storage.pending[#storage.pending + 1] = {tick = tick + C.DAMAGE_DELAY, surface = surface, position = pos,
-    force = force, damage = damage, radius = radius, cannon = c.id}
+    force = force, damage = damage, radius = radius, cannon = c.id, site = c.site, target_id = c.target_id}
 
   -- Alert every player of the force, pointing at the strike.
   local site_entity = surface.create_entity{name = C.STRIKE_SITE, position = pos, force = force}
@@ -157,7 +157,8 @@ local function fire(c, tick)
     end
   end
   c.shots = c.shots + 1
-  c.last_shot = {tick = tick, planet = c.planet, name = target.name}
+  -- The target stays reserved until the damage lands, so it isn't queued again under the beam.
+  c.target_id = nil
   cancel_lock(c)
 end
 
@@ -180,6 +181,7 @@ function K.apply_damage(p)
   surface.play_sound{path = "ol-impact", position = p.position}
   local c = storage.cannons[p.cannon]
   if c then c.kills = c.kills + kills end
+  if p.site and p.target_id then T.release(p.site, p.target_id) end
 end
 
 -- Status ----------------------------------------------------------------------------------------

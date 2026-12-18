@@ -62,9 +62,9 @@ local function queued_marker(site, entity)
   local function with(t) for k, v in pairs(args) do t[k] = v end return t end
   return {
     world = rendering.draw_sprite(with{sprite = "ol-reticle-queued", sprite_width = d, sprite_height = d,
-      render_layer = "radius-visualization"}),
+      render_layer = "radius-visualization", tint = {r = 0.7, g = 0.7, b = 0.7, a = 0.7}}),
     map = rendering.draw_sprite(with{sprite = "ol-reticle-queued", sprite_width = d, sprite_height = d, render_mode = "chart"}),
-    label = rendering.draw_text(with{text = "", render_mode = "chart", scale_with_zoom = true, scale = 1.4,
+    label = rendering.draw_text(with{text = "", render_mode = "chart", scale_with_zoom = true, scale = 2.2,
       use_rich_text = true, alignment = "center", vertical_alignment = "middle", color = C.QUEUED_COLOUR}),
   }
 end
@@ -94,6 +94,7 @@ end
 function T.clear(site)
   for _, m in pairs(site.markers) do destroy_marker(m) end
   site.markers, site.queue, site.count, site.scan, site.scanned, site.next_scan = {}, {}, 0, nil, false, 0
+  site.reserved = {}
 end
 
 -- Scanning -------------------------------------------------------------------------------------

@@ -1,0 +1,21 @@
+---------------------------------------------------------------------------------------------------
+Version: 1.0.0
+Date: 2026-12-17
+  Features:
+    - Orbital laser cannon: one 4x4 cannon for space platforms (it can't be built anywhere else).
+      Craft it anywhere, launch it, and build it on any platform.
+    - While the platform is parked above a planet, the cannon strikes enemies on that planet: nests,
+      worms, biters, spitters, pentapods. Fly the platform to another planet and it works there.
+    - Charges from spare platform power like an accumulator: 500 MJ per shot, at most 10 MW.
+    - 2 second lock-on, then a beam deals 2500 laser damage to every enemy within 8 tiles. Energy
+      weapons damage research makes it stronger; higher quality cannons hit harder.
+    - Targets enemies in charted territory within 448 tiles of your radars and cargo landing pads,
+      nearest first, nests and worms before wandering units.
+    - Map markers: a red reticle on the locked target and numbered amber reticles on the next 8,
+      sized to the blast; reticles in the world too, and an alert when it fires.
+    - Only enemies are hurt. Player buildings, other teams and neutral forces are never hit.
+    - Stops while the platform travels and keeps its charge.
+    - Cannon panel: status, planet, charge, targets in range, next target with a live camera,
+      shots and kills. Per-planet strike switches and an optional circuit condition.
+    - Original rendered art and synthesised sounds, no voice lines.
+    - English and Simplified Chinese locale.
