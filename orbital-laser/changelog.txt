@@ -1,4 +1,19 @@
 ---------------------------------------------------------------------------------------------------
+Version: 1.0.1
+Date: 2026-12-18
+  Optimizations:
+    - Much lighter on big maps: no more stutter every few seconds while a cannon is above a planet.
+      On a late-game map with 25 radars and 3 cannons firing, the mod's script time per tick is
+      down by over 80% on average (0.19-0.27 ms to 0.03-0.04 ms) and the worst tick by 95%
+      (6 ms to 0.3 ms).
+    - Radars and cargo landing pads are tracked as they are built and removed, instead of searching
+      the planet for them.
+    - Overlapping radar ranges are merged, so each chunk is searched once; the search is spread over
+      ticks and keeps only the best candidates.
+    - Targets are re-scanned every 30 s instead of every 5 s, or after 1 s when fewer than two are
+      left to shoot.
+    - Settings are cached, and the cannon's status and label are only rewritten when they change.
+---------------------------------------------------------------------------------------------------
 Version: 1.0.0
 Date: 2026-12-17
   Features:
@@ -19,6 +34,3 @@ Date: 2026-12-17
       shots and kills. Per-planet strike switches and an optional circuit condition.
     - Original rendered art and synthesised sounds, no voice lines.
     - English and Simplified Chinese locale.
-    - Light on the game: radars are tracked as they are built, their ranges are merged once, and the
-      target search is spread over ticks and repeats every 30 s (sooner when the queue runs low).
-      On a big late-game map with 25 radars and 3 cannons, the mod adds 0.03 ms per tick on average.

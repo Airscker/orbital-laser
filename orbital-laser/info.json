@@ -1,6 +1,6 @@
 {
   "name": "orbital-laser",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "title": "Orbital Laser",
   "author": "airskcer",
   "description": "One orbital laser cannon for your space platforms. Park the platform above any planet and it finds the enemy nests, worms and attackers there, locks on and fires. Every target is marked on the map, so you always know what it will hit next. Only enemies are hurt.",

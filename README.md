@@ -105,7 +105,7 @@ The mod is built to stay out of the way on big maps:
 1200 biters and 25 radars whose ranges overlap, plus 3 cannons firing at the default rate. It times
 every tick for a minute, and again without cannons. On an M1 Max:
 
-| Added by the mod, per tick | 1.0.0 before tuning | now |
+| Added by the mod, per tick | 1.0.0 | 1.0.1 |
 |---|---|---|
 | Mean | 0.19–0.27 ms | 0.03–0.04 ms |
 | 99th percentile | 2.3–3.6 ms | 0.05 ms |
