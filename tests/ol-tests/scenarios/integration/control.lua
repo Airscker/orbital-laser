@@ -25,11 +25,13 @@ local S = {}
 local function api() return remote.call("orbital-laser", "cannon", S.cannon.unit_number) end
 local function site(surface) return remote.call("orbital-laser", "site", "player", surface) end
 
--- Lasting render objects (markers, not the short-lived flashes) of the mod on a surface, by mode.
+-- Target markers (sprites, labels, rings) of the mod on a surface, by mode. Lights and animations
+-- are the flashes of a shot, which fade on their own.
 local function markers(surface_name, mode)
   local n = 0
   for _, obj in pairs(rendering.get_all_objects("orbital-laser")) do
-    if obj.valid and obj.time_to_live == 0 and obj.surface.name == surface_name and (mode == nil or obj.render_mode == mode) then n = n + 1 end
+    if obj.valid and obj.time_to_live == 0 and obj.type ~= "light" and obj.type ~= "animation"
+        and obj.surface.name == surface_name and (mode == nil or obj.render_mode == mode) then n = n + 1 end
   end
   return n
 end
@@ -179,15 +181,30 @@ step("second shot kills the worm", 400, function()
   end
 end)
 
+-- Radars are tracked through events, not searched for.
+step("radars tracked", 10, function()
+  local nauvis = game.surfaces.nauvis
+  if not S.radar2 then
+    check("existing radar tracked", remote.call("orbital-laser", "centres", "nauvis") == 1, remote.call("orbital-laser", "centres", "nauvis"))
+    S.radar2 = nauvis.create_entity{name = "radar", position = {230, 60}, force = "player", raise_built = true}
+    check("new radar tracked", remote.call("orbital-laser", "centres", "nauvis") == 2, remote.call("orbital-laser", "centres", "nauvis"))
+    S.radar2.destroy()
+    return
+  end
+  check("removed radar forgotten", remote.call("orbital-laser", "centres", "nauvis") == 1, remote.call("orbital-laser", "centres", "nauvis"))
+  return true
+end)
+
 -- 3. Player choices: per-planet switch and circuit condition -----------------------------------
-step("planet switch", 60, function()
+step("planet switch", 120, function()
   if not S.switched then
     remote.call("orbital-laser", "set_planet_enabled", "player", "nauvis", false)
     S.cannon.energy = S.cannon.electric_buffer_size
     S.switched = game.tick
     return
   end
-  if game.tick < S.switched + 40 then return end
+  -- A planet's markers go once no cannon has been active above it for 3 updates (45 ticks).
+  if game.tick < S.switched + 60 then return end
   local a = api()
   check("strikes on Nauvis can be turned off", a.status == "planet-off", a.status)
   check("no shot while turned off", a.shots == 2 and S.biter.valid)

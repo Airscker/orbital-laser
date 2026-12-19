@@ -7,6 +7,7 @@
 --   locked       a target is claimed; after the lock-on time (map setting) the beam fires
 local C = require("script.constants")
 local T = require("script.targets")
+local Config = require("script.config")
 local K = {}
 
 local base_buffer = settings.startup["ol-shot-energy"].value * 1e6
@@ -74,8 +75,8 @@ function K.planet_enabled(force, planet)
   return not (off and off[planet])
 end
 
-local function blast_radius() return settings.global["ol-blast-radius"].value end
-local function lock_ticks() return math.max(1, math.floor(settings.global["ol-lock-time"].value * 60 + 0.5)) end
+local function blast_radius() return Config.get().blast_radius end
+local function lock_ticks() return Config.get().lock_ticks end
 
 -- Lock-on ---------------------------------------------------------------------------------------
 local function lock(c, target, id, tick)
@@ -121,7 +122,7 @@ local function fire(c, tick)
   local e, target = c.entity, c.target
   local surface, pos, force = target.surface, target.position, e.force
   local radius = blast_radius()
-  local damage = settings.global["ol-damage"].value
+  local damage = Config.get().damage
     * (1 + force.get_ammo_damage_modifier("laser"))
     * (e.electric_buffer_size / base_buffer) -- higher quality cannons store bigger shots
   e.energy = 0
@@ -206,6 +207,10 @@ end
 
 local function show_status(c)
   local e = c.entity
+  -- Only touch the entity and the label when what they show has changed.
+  local key = c.status .. "|" .. (c.planet or "") .. "|" .. math.floor(c.charge * 100) .. "|" .. (c.target_id or "") .. "|" .. tostring(c.charge >= 0.999)
+  if key == c.shown then return end
+  c.shown = key
   e.custom_status = {diode = STATUS[c.status] or DIODE.yellow, label = K.status_caption(c)}
   local text = planet_text(c.planet)
   if c.status == "locked" and c.target and c.target.valid then

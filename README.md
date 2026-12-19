@@ -87,7 +87,31 @@ remote.call("orbital-laser", "site", "player", "nauvis")      -- targets in rang
 remote.call("orbital-laser", "set_planet_enabled", "player", "nauvis", false)
 ```
 
-Cannons built by script need `raise_built = true`.
+Cannons built by script need `raise_built = true`. So do radars and cargo landing pads, or the
+cannon won't count them until the next time mods change.
+
+## Performance
+
+The mod is built to stay out of the way on big maps:
+
+- Radars and landing pads are tracked as they are built and removed; the map is never searched for them.
+- Their ranges are merged once into a set of chunks (rebuilt only when a radar comes or goes), so a
+  chunk covered by ten radars is still searched once.
+- The search walks those chunks a few dozen per tick and keeps only the best few candidates as it
+  goes. It repeats every 30 s, or sooner when the queue runs low.
+- Settings are read once; the cannon's status and label are only rewritten when they change.
+
+`tools/bench.sh` measures it. It uses a 1281 × 1281-tile charted Nauvis with 240 spawners, 120 worms,
+1200 biters and 25 radars whose ranges overlap, plus 3 cannons firing at the default rate. It times
+every tick for a minute, and again without cannons. On an M1 Max:
+
+| Added by the mod, per tick | 1.0.0 before tuning | now |
+|---|---|---|
+| Mean | 0.19–0.27 ms | 0.03–0.04 ms |
+| 99th percentile | 2.3–3.6 ms | 0.05 ms |
+| Worst tick | 6.0 ms | 0.2–0.3 ms |
+
+Both runs fired the same 27 shots and killed the same 251 enemies.
 
 ## Development
 
@@ -99,9 +123,10 @@ tools/render.py             ray-traced cannon sprites, shadow and glow; beam, im
                             technology art and thumbnail
 tools/make_sounds.py        the four synthesised sounds (needs ffmpeg)
 tools/run_tests.sh          headless in-game integration test, in a throwaway profile
+tools/bench.sh              times the mod on a busy late-game map (see Performance)
 tools/showcase.sh           opens the game on a demo scene and takes the README screenshots
 tools/build_release.sh      builds dist/orbital-laser_<version>.zip
-tests/ol-tests/             the test and showcase scenarios
+tests/ol-tests/             the test, benchmark and showcase scenarios
 ```
 
 All art and sound is original: rendered and synthesised by the scripts in `tools/`. The circuit

@@ -19,3 +19,6 @@ Date: 2026-12-17
       shots and kills. Per-planet strike switches and an optional circuit condition.
     - Original rendered art and synthesised sounds, no voice lines.
     - English and Simplified Chinese locale.
+    - Light on the game: radars are tracked as they are built, their ranges are merged once, and the
+      target search is spread over ticks and repeats every 30 s (sooner when the queue runs low).
+      On a big late-game map with 25 radars and 3 cannons, the mod adds 0.03 ms per tick on average.

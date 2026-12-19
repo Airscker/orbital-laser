@@ -3,6 +3,11 @@ local C = require("script.constants")
 local T = require("script.targets")
 local K = require("script.cannon")
 local Gui = require("script.gui")
+local Config = require("script.config")
+
+-- Bumped when storage needs new tables; checked on load paths and lazily in on_tick, so a save
+-- made with an older build of the same version is upgraded too.
+local SCHEMA = 2
 
 local function init_storage()
   storage.cannons = storage.cannons or {}      -- unit_number -> cannon state
@@ -13,6 +18,16 @@ local function init_storage()
   storage.beams = storage.beams or {}          -- beams fading out
   storage.strike_sites = storage.strike_sites or {} -- alert anchors
   storage.open = storage.open or {}            -- player index -> cannon id with the panel open
+  storage.centres = storage.centres or {}      -- surface index -> {unit number -> radar or landing pad}
+  storage.centre_ids = storage.centre_ids or {} -- unit number -> surface index
+  storage.centre_version = storage.centre_version or {} -- surface index -> change count
+end
+
+local function migrate()
+  init_storage()
+  T.find_all_centres()
+  for _, site in pairs(storage.sites) do T.clear(site) end
+  storage.schema = SCHEMA
 end
 
 local function register_existing()
@@ -24,28 +39,46 @@ local function register_existing()
 end
 
 script.on_init(function()
-  init_storage()
+  migrate()
   register_existing()
 end)
 
 script.on_configuration_changed(function()
-  init_storage()
+  Config.reset()
+  migrate()
   register_existing()
 end)
+
+script.on_event(defines.events.on_runtime_mod_setting_changed, function(event)
+  if event.setting:sub(1, 3) == "ol-" then
+    Config.reset()
+    T.settings_changed()
+  end
+end)
+
+-- Radars that change hands: rebuild every site's coverage.
+script.on_event(defines.events.on_forces_merged, function() T.settings_changed() end)
 
 -- Building and removing -------------------------------------------------------------------------
 local function on_built(event)
   local e = event.entity or event.destination
-  if e and e.valid and e.name == C.NAME then K.register(e, event.tags) end
+  if not (e and e.valid) then return end
+  if e.name == C.NAME then
+    K.register(e, event.tags)
+  elseif (e.type == "radar" or e.type == "cargo-landing-pad") and e.unit_number and not e.surface.platform then
+    T.add_centre(e)
+  end
 end
-local filter = {{filter = "name", name = C.NAME}}
+local filter = {{filter = "name", name = C.NAME}, {filter = "type", type = "radar"}, {filter = "type", type = "cargo-landing-pad"}}
 for _, ev in pairs({"on_built_entity", "on_robot_built_entity", "on_space_platform_built_entity",
     "script_raised_built", "script_raised_revive", "on_entity_cloned"}) do
   script.on_event(defines.events[ev], on_built, filter)
 end
 
 script.on_event(defines.events.on_object_destroyed, function(event)
-  if event.useful_id and storage.cannons[event.useful_id] then K.remove(event.useful_id) end
+  local id = event.useful_id
+  if not id then return end
+  if storage.cannons[id] then K.remove(id) else T.remove_centre(id) end
 end)
 
 -- Copy-paste and blueprints carry the circuit signal.
@@ -118,6 +151,7 @@ end
 
 script.on_event(defines.events.on_tick, function(event)
   local tick = event.tick
+  if storage.schema ~= SCHEMA then migrate() end
   if tick % C.UPDATE == 0 then
     for _, c in pairs(storage.cannons) do K.update(c, tick) end
     Gui.refresh_all()
@@ -141,6 +175,12 @@ remote.add_interface("orbital-laser", {
     local queue = {}
     for _, q in ipairs(site.queue) do if q.entity.valid then queue[#queue + 1] = q.entity end end
     return {count = site.count, queue = queue, scanned = site.scanned}
+  end,
+  -- Radars and landing pads tracked on a surface.
+  centres = function(surface)
+    local n = 0
+    for _, e in pairs(storage.centres[game.get_surface(surface).index] or {}) do if e.valid then n = n + 1 end end
+    return n
   end,
   set_planet_enabled = function(force, planet, enabled)
     local fi = game.forces[force].index
