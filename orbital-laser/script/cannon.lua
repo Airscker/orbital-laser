@@ -4,7 +4,7 @@
 --   not-platform / transit / no-planet / planet-off / circuit-off   idle, keeps its charge
 --   charging     above a planet, filling up from spare platform power
 --   scanning / no-targets / ready                                   full, waiting for a target
---   locked       a target is claimed; after C.LOCK_TICKS the beam fires
+--   locked       a target is claimed; after the lock-on time (map setting) the beam fires
 local C = require("script.constants")
 local T = require("script.targets")
 local K = {}
@@ -75,12 +75,14 @@ function K.planet_enabled(force, planet)
 end
 
 local function blast_radius() return settings.global["ol-blast-radius"].value end
+local function lock_ticks() return math.max(1, math.floor(settings.global["ol-lock-time"].value * 60 + 0.5)) end
 
 -- Lock-on ---------------------------------------------------------------------------------------
 local function lock(c, target, id, tick)
   local e, surface, force = c.entity, target.surface, c.entity.force
   local d = blast_radius() * 2
-  c.target, c.target_id, c.lock_tick, c.fire_tick = target, id, tick, tick + C.LOCK_TICKS
+  c.lock_ticks = c.lock_ticks or lock_ticks()
+  c.target, c.target_id, c.lock_tick, c.fire_tick = target, id, tick, tick + c.lock_ticks
   local args = {surface = surface, target = target, forces = {force}}
   local function with(t) for k, v in pairs(args) do t[k] = v end return t end
   c.r = {
@@ -104,7 +106,7 @@ end
 function K.animate_lock(c, tick)
   local r = c.r.reticle
   if not (r and r.valid and c.fire_tick) then return false end
-  local p = math.min(1, (tick - c.lock_tick) / C.LOCK_TICKS)
+  local p = math.min(1, (tick - c.lock_tick) / (c.lock_ticks or lock_ticks()))
   local d = blast_radius() * 2 * (1.6 - 0.6 * (1 - (1 - p) ^ 3))
   r.sprite_width, r.sprite_height = d, d
   r.orientation = 0.25 * (1 - p) ^ 2
@@ -251,14 +253,20 @@ function K.update(c, tick)
       -- Killed by something else while we locked on: take the next target, with a short re-lock.
       cancel_lock(c)
       local t, id = T.claim(site, c.id)
-      if t then lock(c, t, id, tick - C.LOCK_TICKS / 2) end
+      if t then
+        c.lock_ticks = math.max(1, math.floor(lock_ticks() / 2))
+        lock(c, t, id, tick)
+      end
     elseif tick >= c.fire_tick then
       fire(c, tick)
       c.charge = 0
     end
   elseif c.charge >= 0.999 then
     local t, id = T.claim(site, c.id)
-    if t then lock(c, t, id, tick) end
+    if t then
+      c.lock_ticks = lock_ticks()
+      lock(c, t, id, tick)
+    end
   end
 
   if c.target_id then c.status = "locked"

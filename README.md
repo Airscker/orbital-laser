@@ -16,13 +16,13 @@ target is marked on the map, so you always know what it will hit next.
   another planet and it starts striking there. While the platform travels, it waits and keeps its
   charge; above a place that isn't a planet, it has nothing to do.
 - **Power:** it charges like an accumulator, from power the rest of the platform doesn't need:
-  500 MJ per shot, at most 10 MW (one shot every 50 s at the most). It never discharges back into
+  50 MJ per shot, at most 5 MW (one shot every 10 s at the most). It never discharges back into
   the platform. The circuit network can read its charge (signal A), like an accumulator's.
 - **Targets:** enemy nests, worms and moving enemies (biters, spitters, pentapods) in charted
   territory within 448 tiles of your radars and cargo landing pads. The nearest come first, and
   nests and worms go before wandering units at a similar distance. Demolishers are left alone
   unless you turn them on.
-- **The shot:** a 2-second lock-on (a red reticle closes in on the target and you hear a low
+- **The shot:** a 2-second lock-on (a map setting) (a red reticle closes in on the target and you hear a low
   charge hum), then a beam from orbit deals **2500 laser damage to every enemy within 8 tiles**.
   Energy weapons damage research raises it, and higher-quality cannons store more energy and hit
   harder. A target that survives (a behemoth worm) stays first in line for the next shot.
@@ -53,25 +53,26 @@ target is marked on the map, so you always know what it will hit next.
 
 | | |
 |---|---|
-| Energy per shot | 500 MJ (startup setting) |
-| Charging power | at most 10 MW, from spare power only (startup setting) |
-| Fastest rate of fire | 1 shot / 50 s at full charging power |
-| Lock-on time | 2 s |
+| Energy per shot | 50 MJ (startup setting) |
+| Charging power | at most 5 MW, from spare power only (startup setting) |
+| Fastest rate of fire | 1 shot / 10 s at full charging power |
+| Lock-on time | 2 s (map setting) |
 | Damage | 2500 laser per enemy in the blast, plus energy weapons research (map setting) |
 | Blast radius | 8 tiles (map setting) |
 | Range | 448 tiles from your radars and landing pads, charted ground only; 0 = all charted (map setting) |
 | Size, health | 4×4, 2000 HP |
 
 At these numbers one shot clears a nest cluster's spawners (350 HP) and small to big worms, and a
-behemoth worm (3000 HP) takes two. Charging at 10 MW needs about 56 solar panels above Nauvis. A
-platform with a third of that fires every two and a half minutes or so.
+behemoth worm (3000 HP) takes two. Charging at the full 5 MW needs about 28 solar panels above
+Nauvis; a platform with 10 panels fires about every 30 s.
 
 ## Settings
 
 | Setting | Type | Default |
 |---|---|---|
-| Energy per shot (MJ) | startup | 500 |
-| Maximum charging power (MW) | startup | 10 |
+| Energy per shot (MJ) | startup | 50 |
+| Maximum charging power (MW) | startup | 5 |
+| Lock-on time (seconds) | map | 2 |
 | Damage per shot | map | 2500 |
 | Blast radius (tiles) | map | 8 |
 | Targeting range (tiles, 0 = anywhere charted) | map | 448 |

@@ -2,7 +2,6 @@ return {
   NAME = "ol-orbital-laser-cannon",
   STRIKE_SITE = "ol-strike-site",
   UPDATE = 15,            -- ticks between cannon updates
-  LOCK_TICKS = 120,       -- lock-on time before the shot: the reticle closes in for 2 s
   BEAM_TICKS = 45,        -- how long the beam stays visible
   DAMAGE_DELAY = 6,       -- the beam reaches the ground a moment after it appears
   SCAN_INTERVAL = 300,    -- each planet's target list is refreshed every 5 s while a cannon is above it

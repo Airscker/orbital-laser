@@ -97,7 +97,9 @@ step("setup", 1, function()
     ps.can_place_entity{name = NAME, position = {8, 6}, force = force, build_check_type = defines.build_check_type.manual})
   S.cannon = make(ps, NAME, {8, 6})
   check("platform is parked above Nauvis", platform.space_location and platform.space_location.name == "nauvis")
-  info("buffer " .. S.cannon.electric_buffer_size / 1e6 .. " MJ")
+  check("default shot energy is 50 MJ", math.abs(S.cannon.electric_buffer_size - 50e6) < 1, S.cannon.electric_buffer_size)
+  check("default charging limit is 5 MW", math.abs(prototypes.entity[NAME].electric_energy_source_prototype.get_input_flow_limit() * 60 - 5e6) < 1,
+    prototypes.entity[NAME].electric_energy_source_prototype.get_input_flow_limit() * 60)
   return true
 end)
 
@@ -228,7 +230,13 @@ step("arrive at Gleba", 1, function()
 end)
 
 step("fires above Gleba", 500, function()
-  if not S.raft.valid or S.raft.health < S.raft.max_health then
+  if api().status == "locked" and not S.gleba_lock then S.gleba_lock = game.tick end
+  if (not S.raft.valid or S.raft.health < S.raft.max_health) and not S.gleba_shot then S.gleba_shot = game.tick end
+  if S.gleba_shot then
+    -- The test mod sets the lock-on time to 1.5 s (settings-updates.lua); status is sampled every 15 ticks.
+    local d = S.gleba_lock and S.gleba_shot - S.gleba_lock
+    check("lock-on time follows the map setting (1.5 s)", d and d >= 90 + 6 - 16 and d <= 90 + 6 + 2,
+      S.gleba_lock and (S.gleba_shot - S.gleba_lock) .. " ticks")
     local a = api()
     check("same cannon works above a different planet", a.planet == "gleba", a.planet)
     check("Gleba nest hit", true, S.raft.valid and S.raft.health or "destroyed")
